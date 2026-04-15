@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bitcoin Price Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 48px 40px;
+            text-align: center;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+        .btc-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+        h1 {
+            font-size: 14px;
+            font-weight: 400;
+            letter-spacing: 4px;
+            color: rgba(255,255,255,0.5);
+            text-transform: uppercase;
+            margin-bottom: 24px;
+        }
+        .price {
+            font-size: 48px;
+            font-weight: 700;
+            color: #f7931a;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+        }
+        .price.updating {
+            opacity: 0.4;
+        }
+        .symbol {
+            font-size: 16px;
+            color: rgba(255,255,255,0.4);
+            margin-bottom: 32px;
+        }
+        .status {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        .status.success {
+            background: rgba(0, 200, 83, 0.15);
+            color: #00c853;
+            border: 1px solid rgba(0, 200, 83, 0.3);
+        }
+        .status.error {
+            background: rgba(255, 50, 50, 0.15);
+            color: #ff5252;
+            border: 1px solid rgba(255, 50, 50, 0.3);
+        }
+        .refresh {
+            margin-top: 24px;
+            font-size: 12px;
+            color: rgba(255,255,255,0.3);
+        }
+        .refresh-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+            padding: 10px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            margin-top: 16px;
+        }
+        .refresh-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .last-updated {
+            margin-top: 12px;
+            font-size: 11px;
+            color: rgba(255,255,255,0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="btc-icon">₿</div>
+        <h1>Bitcoin Price</h1>
+        <div class="price" id="price">Loading...</div>
+        <div class="symbol">BTC / USDT</div>
+        <div class="status success" id="status">Live</div>
+        <button class="refresh-btn" onclick="fetchPrice()">🔄 Refresh</button>
+        <div class="last-updated" id="lastUpdated"></div>
+        <div class="refresh">Powered by Binance API</div>
+    </div>
+
+    <script>
+        async function fetchPrice() {
+            const priceEl = document.getElementById('price');
+            const statusEl = document.getElementById('status');
+            const lastEl = document.getElementById('lastUpdated');
+
+            priceEl.textContent = 'Loading...';
+            priceEl.classList.add('updating');
+
+            try {
+                const res = await fetch('/api/btc-price');
+                const data = await res.json();
+
+                if (data.status === 'success') {
+                    priceEl.textContent = '$' + data.price.toLocaleString('en-US', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    });
+                    statusEl.textContent = 'Live';
+                    statusEl.className = 'status success';
+                } else {
+                    priceEl.textContent = 'Error';
+                    statusEl.textContent = 'Offline';
+                    statusEl.className = 'status error';
+                }
+            } catch (e) {
+                priceEl.textContent = 'Error';
+                statusEl.textContent = 'Offline';
+                statusEl.className = 'status error';
+            }
+
+            priceEl.classList.remove('updating');
+            lastEl.textContent = 'Updated: ' + new Date().toLocaleTimeString('th-TH');
+        }
+
+        // โหลดครั้งแรก + ทุก 30 วินาที
+        fetchPrice();
+        setInterval(fetchPrice, 30000);
+    </script>
+</body>
+</html>

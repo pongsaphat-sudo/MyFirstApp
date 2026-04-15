@@ -1,0 +1,6 @@
+# requirements.txt - Dependencies
+# Task: อี E - ตรวจสอบว่า dependencies ถูกต้อง
+
+flask==3.0.*
+requests==2.31.*
+pytest==8.0.*
